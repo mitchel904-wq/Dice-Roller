@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dice Roller</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display:flex; min-height:100vh; align-items:center; justify-content:center; background:#fffbe9; }
+    .wrap { text-align:center; }
+    h1 { margin: 0 0 .75rem; font-size: 2.25rem; }
+    .dice {
+      display:flex; gap:2rem; align-items:center; justify-content:center; margin:1rem 0 1.25rem;
+    }
+    .die {
+      font-size: 6rem; line-height:1; user-select:none;
+      transition: transform 120ms ease;
+    }
+    /* tiny “shake” on each frame while rolling */
+    .rolling .die { transform: rotate(var(--r,0deg)) scale(1.03); }
+    button { font-size:1rem; padding:.6rem 1rem; border-radius:.6rem; border:1px solid #ccc; background:#fff; cursor:pointer; }
+    button:hover { background:#f3f3f3; }
+    .sum { margin-top:.75rem; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <h1>Dice Roller</h1>
+    <div class="dice">
+      <div class="die" id="die1">⚀</div>
+      <div class="die" id="die2">⚀</div>
+    </div>
+    <button id="rollBtn">Roll Dice</button>
+    <div class="sum" id="sum"></div>
+  </div>
+
+  <script>
+    // Unicode faces for 1..6
+    const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+    const d1 = document.getElementById("die1");
+    const d2 = document.getElementById("die2");
+    const sum = document.getElementById("sum");
+    const app = document.getElementById("app");
+    const btn = document.getElementById("rollBtn");
+
+    function randFace() { return faces[Math.floor(Math.random() * 6)]; }
+    function randDeg() { return (Math.random()*30 - 15).toFixed(1) + "deg"; } // -15..15°
+
+    function rollDice() {
+      btn.disabled = true;
+      sum.textContent = "";
+      app.classList.add("rolling");
+
+      // quick animation: change faces ~every 80ms for 800–1100ms
+      const interval = setInterval(() => {
+        d1.textContent = randFace();
+        d2.textContent = randFace();
+        // add a tiny random rotation to sell the motion
+        d1.style.setProperty("--r", randDeg());
+        d2.style.setProperty("--r", randDeg());
+      }, 80);
+
+      const duration = 800 + Math.random()*300;
+      setTimeout(() => {
+        clearInterval(interval);
+
+        // final result
+        const v1 = Math.floor(Math.random()*6)+1;
+        const v2 = Math.floor(Math.random()*6)+1;
+        d1.textContent = faces[v1-1];
+        d2.textContent = faces[v2-1];
+        d1.style.setProperty("--r","0deg");
+        d2.style.setProperty("--r","0deg");
+
+        sum.textContent = `You rolled ${v1} + ${v2} = ${v1+v2}`;
+        app.classList.remove("rolling");
+        btn.disabled = false;
+      }, duration);
+    }
+
+    btn.addEventListener("click", rollDice);
+    // optional: roll once on load
+    rollDice();
+  </script>
+</body>
+</html>
